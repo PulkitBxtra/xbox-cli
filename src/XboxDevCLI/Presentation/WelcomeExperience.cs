@@ -203,7 +203,8 @@ internal static class WelcomeExperience
             isRedirected,
             Environment.GetEnvironmentVariable("NO_COLOR"),
             Environment.GetEnvironmentVariable("TERM"),
-            Environment.GetEnvironmentVariable("CLICOLOR"));
+            Environment.GetEnvironmentVariable("CLICOLOR"))
+        && Terminal.WindowsConsole.InterpretsEscapeSequences;
 
     internal static bool SupportsColor(
         bool isRedirected,

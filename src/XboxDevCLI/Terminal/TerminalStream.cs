@@ -26,6 +26,7 @@ internal sealed record TerminalCapabilities(bool IsTerminal, bool Color, bool Li
     /// Decides what a stream can show. A redirected stream gets the same layout with no color or
     /// animation. A terminal gets color unless <c>NO_COLOR</c> is set, <c>CLICOLOR</c> is
     /// <c>0</c>, or <c>TERM</c> is <c>dumb</c>, and animation unless <c>TERM</c> is <c>dumb</c>.
+    /// A Windows console that can't interpret escape sequences gets neither.
     /// </summary>
     internal static TerminalCapabilities Detect(bool isRedirected, bool unicode, Func<int> width)
     {
@@ -48,7 +49,7 @@ internal sealed record TerminalCapabilities(bool IsTerminal, bool Color, bool Li
         return new TerminalCapabilities(
             IsTerminal: true,
             Color: WelcomeExperience.SupportsColor(isRedirected: false),
-            Live: !dumb,
+            Live: !dumb && WindowsConsole.InterpretsEscapeSequences,
             Unicode: unicode,
             Width: columns);
     }

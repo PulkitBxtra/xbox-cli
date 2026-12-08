@@ -166,6 +166,33 @@ public class TerminalBackgroundTests
     }
 
     [Fact]
+    public void AWindowsConsoleInterpretsEscapeSequencesOnceTurnedOn()
+    {
+        var set = new List<(int Handle, uint Mode)>();
+
+        Assert.True(WindowsConsole.EnableVirtualTerminalOutput(_ => 0x3, (handle, mode) =>
+        {
+            set.Add((handle, mode));
+            return true;
+        }));
+        Assert.Equal([(-11, 0x7u), (-12, 0x7u)], set);
+    }
+
+    [Fact]
+    public void AWindowsConsoleThatRefusesEscapeSequencesGetsNone()
+    {
+        Assert.False(WindowsConsole.EnableVirtualTerminalOutput(_ => 0x3, (_, _) => false));
+    }
+
+    [Fact]
+    public void ARedirectedWindowsStreamIsLeftAlone()
+    {
+        Assert.True(WindowsConsole.EnableVirtualTerminalOutput(
+            handle => handle == -11 ? null : 0x3,
+            (handle, _) => handle != -11));
+    }
+
+    [Fact]
     public void TheLightLogoKeepsTheOrderOfTheDarkLogosShadesAndIsNeverWhite()
     {
         static double Luminance((int R, int G, int B) rgb) =>

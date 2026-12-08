@@ -22,7 +22,14 @@ internal sealed class WindowsConsole : IRawTerminal
 
     private const int StandardInputHandle = -10;
     private const int StandardOutputHandle = -11;
+    private const int StandardErrorHandle = -12;
     private const uint WaitObject0 = 0;
+
+    private static readonly Lazy<bool> VirtualTerminalOutput = new(() =>
+        !OperatingSystem.IsWindows()
+        || EnableVirtualTerminalOutput(
+            handle => GetConsoleMode(GetStdHandle(handle), out var mode) ? mode : null,
+            (handle, mode) => SetConsoleMode(GetStdHandle(handle), mode)));
 
     private readonly nint input;
     private readonly nint output;
@@ -32,6 +39,14 @@ internal sealed class WindowsConsole : IRawTerminal
         this.input = input;
         this.output = output;
     }
+
+    /// <summary>
+    /// Whether this process's console shows escape sequences as color and cursor movement rather
+    /// than as text. Always true outside Windows. On Windows, the first read turns on virtual
+    /// terminal processing for stdout and stderr, which a console window such as an administrator
+    /// PowerShell window leaves off, and is false when the console refuses it.
+    /// </summary>
+    internal static bool InterpretsEscapeSequences => VirtualTerminalOutput.Value;
 
     /// <summary>This process's console.</summary>
     internal static WindowsConsole Open() =>
@@ -44,8 +59,26 @@ internal sealed class WindowsConsole : IRawTerminal
     internal static uint RawInputMode(uint mode) =>
         (mode & ~(ProcessedInput | LineInput | EchoInput)) | VirtualTerminalInput;
 
-    /// <summary>The output mode for writing the query: escape sequences interpreted, not shown.</summary>
+    /// <summary>The output mode that interprets escape sequences rather than showing them.</summary>
     internal static uint QueryOutputMode(uint mode) => mode | ProcessedOutput | VirtualTerminalProcessing;
+
+    /// <summary>
+    /// Turns on virtual terminal processing for stdout and stderr, and returns whether every
+    /// console accepted it. A handle with no console mode, such as a file or pipe, is left alone;
+    /// it gets no color anyway.
+    /// </summary>
+    internal static bool EnableVirtualTerminalOutput(Func<int, uint?> getMode, Func<int, uint, bool> setMode)
+    {
+        foreach (var handle in new[] { StandardOutputHandle, StandardErrorHandle })
+        {
+            if (getMode(handle) is { } mode && !setMode(handle, QueryOutputMode(mode)))
+            {
+                return false;
+            }
+        }
+
+        return true;
+    }
 
     /// <summary>The character a key press types, or -1 for any other input event.</summary>
     internal static int TypedCharacter(InputRecord record) =>
