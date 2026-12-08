@@ -340,6 +340,7 @@ public class OutputOptionsTests
     [InlineData("--data-only")]
     [InlineData("--verbose")]
     [InlineData("--confirm")]
+    [InlineData("--no-color")]
     public void BuildRootCommand_RegistersGlobalOption_AsRecursive(string optionName)
     {
         // The standardized global options must be registered once on the root command

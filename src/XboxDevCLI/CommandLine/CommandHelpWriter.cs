@@ -35,7 +35,7 @@ internal static class CommandHelpWriter
     private static readonly string[][] RootOptionGroups =
     [
         ["--output", "--data-only"],
-        ["--confirm", "--no-input", "--verbose", "--disable-telemetry"],
+        ["--confirm", "--no-input", "--no-color", "--verbose", "--disable-telemetry"],
         ["--help", "--version", "--skill"],
     ];
 

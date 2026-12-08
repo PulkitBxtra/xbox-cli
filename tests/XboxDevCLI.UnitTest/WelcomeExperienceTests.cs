@@ -65,6 +65,16 @@ public class WelcomeExperienceTests
     }
 
     [Fact]
+    public async Task SupportsColor_NoColorOptionTurnsColorOff()
+    {
+        // Async, so the flag set here doesn't flow back to the tests that run after it.
+        await Task.Yield();
+        WelcomeExperience.ResolveNoColor(Program.BuildRootCommand().Parse(["auth", "status", "--no-color"]));
+
+        Assert.False(WelcomeExperience.SupportsColor(isRedirected: false));
+    }
+
+    [Fact]
     public void SupportsColor_RedirectedRuntimeOutputIsFalse()
     {
         Assert.False(WelcomeExperience.SupportsColor(isRedirected: true));

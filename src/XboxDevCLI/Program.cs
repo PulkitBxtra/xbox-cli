@@ -212,6 +212,7 @@ public class Program
             return await parseResult.InvokeAsync();
         }
 
+        WelcomeExperience.ResolveNoColor(parseResult);
         Terminal.CursorGuard.Install();
 
         // Captures the authentication inputs once, for preparation, context, the command, and
@@ -523,6 +524,7 @@ public class Program
         rootCommand.Options.Add(VerboseOption);
         rootCommand.Options.Add(ConfirmOption);
         rootCommand.Options.Add(TerminalPrompt.NoInputOption);
+        rootCommand.Options.Add(WelcomeExperience.NoColorOption);
         rootCommand.Options.Add(DisableTelemetryOption);
         rootCommand.Options.Add(new SkillOption());
 

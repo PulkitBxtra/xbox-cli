@@ -70,6 +70,7 @@ Unrecognized command or argument 'ABC123'.
 | `--data-only` | `playfab` commands | Write only the `data` field of the PlayFab response. See [Response envelope](commands/playfab.md#response-envelope). |
 | `--confirm`, `--yes`, `-y` | `playfab` commands, and commands whose page lists it | Give, on the command line, the confirmation a command that asks first would otherwise ask for. See [Safety](safety.md). |
 | `--no-input` | All commands | Turn off the CLI's own questions: a command that needs an answer fails instead. It never confirms anything; pass `--confirm` for that. See [Prompts](#prompts). |
+| `--no-color` | All commands | Write no color or text styles, as when `NO_COLOR` is set. |
 | `--verbose` | All commands | Write diagnostic detail to stderr, including where each [saved value](commands/context.md#how-commands-use-saved-values) a command used came from. |
 | `--disable-telemetry` | All commands | Turn off anonymous product-usage telemetry for this run. See [Telemetry](telemetry.md). |
 
@@ -121,7 +122,7 @@ ETag        "v9"
 
 The terminal format is for reading, and its layout and wording can change in any release. It's
 the default even when stdout is a pipe or a file, which then gets the same text without color or
-animation. Setting the `NO_COLOR` environment variable also turns color off.
+animation. Setting the `NO_COLOR` environment variable or passing `--no-color` also turns color off.
 
 To change the default for every command, set the `XBOX_OUTPUT` environment variable to one of
 these formats; `--output` still wins. A command without a table view ignores

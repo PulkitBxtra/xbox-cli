@@ -1,6 +1,7 @@
 // Copyright (c) Microsoft Corporation.
 // Licensed under the MIT License.
 
+using System.CommandLine;
 using System.Security;
 using System.Text;
 
@@ -198,8 +199,26 @@ internal static class WelcomeExperience
         }
     }
 
+    // Whether the invocation running on this async flow passed --no-color. A value set while a
+    // command runs doesn't flow back to its caller, so it can't reach the next test.
+    private static readonly AsyncLocal<bool> NoColor = new();
+
+    internal static Option<bool> NoColorOption { get; } = new("--no-color")
+    {
+        Description = "Write no color or text styles.",
+        Recursive = true,
+    };
+
+    /// <summary>
+    /// Turns color off for the rest of the invocation when it passed <c>--no-color</c>.
+    /// <c>Program.Main</c> calls it before it writes anything.
+    /// </summary>
+    internal static void ResolveNoColor(ParseResult parseResult) =>
+        NoColor.Value = parseResult.GetValue(NoColorOption);
+
     internal static bool SupportsColor(bool isRedirected) =>
-        SupportsColor(
+        !NoColor.Value
+        && SupportsColor(
             isRedirected,
             Environment.GetEnvironmentVariable("NO_COLOR"),
             Environment.GetEnvironmentVariable("TERM"),
